@@ -16,6 +16,10 @@
 
 `hoveredCell` 状态存放在 `AppContext` 中，每次鼠标移入一个格子都会调用 `setHoveredCell` 更新 context，导致所有订阅了 `useAppContext()` 的 30 个 `RoomRow` 组件全部 re-render。通过组件内的 `console.log("render", rowId)` 可以在控制台观察到这个问题。
 
+### `MessagesProvider` 包裹了所有页面
+
+`MessagesProvider` 在 `_app.tsx` 中包裹所有页面，导致 Bookings 页面也被消息相关的状态和 `useRouter` 监听影响。消息逻辑不应该耦合到无关页面。
+
 <!-- 列出你识别出的每个问题 -->
 
 ## 应用的修复
@@ -24,9 +28,9 @@
 
 将 `getBookingStatus` 从组件内移到组件外部作为模块级常量。该函数是纯函数，只依赖模块级的 `STATUS_COLORS`，不需要访问组件状态，放在组件外更合理，同时也避免了每次 render 重新创建函数。
 
-### 将 tickets 数据获取移到 `MessagesProvider`
+### Sidebar 未读数：先移到 Provider，后重构为 Sidebar 自行获取
 
-将 SWR 的 `/api/tickets` 请求从 `/messages` 页面移到 `MessagesProvider` 中，`unreadCount` 直接从 tickets 数据计算得出。这样无论用户在哪个页面，Sidebar 都能正确显示未读数。`/messages` 页面改为从 context 获取 tickets，避免重复请求（SWR 会自动去重相同 key 的请求）。
+最初将 SWR 的 `/api/tickets` 请求从 `/messages` 页面移到 `MessagesProvider` 中来解决未读数问题。后来发现 `MessagesProvider` 包裹所有页面本身就是架构问题（见下方），于是重构：Sidebar 自己用 SWR 获取 tickets 计算未读数，`MessagesProvider` 只包裹 `/messages` 页面，从 `_app.tsx` 中移除。SWR 会自动去重 Sidebar 和 messages 页面的相同请求。
 
 ### 用 CSS `:hover` 替代 `hoveredCell` React state
 
@@ -36,9 +40,9 @@
 
 ## 权衡取舍
 
-### tickets 请求在所有页面都会触发
+### Sidebar 在所有页面都请求 `/api/tickets`
 
-将 tickets 获取移到 `MessagesProvider` 后，即使在 Bookings 页面也会请求 `/api/tickets`。这是为了让 Sidebar 未读数在所有页面都能显示的必要代价。请求数据量小，影响有限。
+Sidebar 需要在所有页面显示未读数，所以 `/api/tickets` 在 Bookings 页面也会被请求。数据量小，影响有限。
 
 <!-- 你有意识地没有做什么，为什么？ -->
 

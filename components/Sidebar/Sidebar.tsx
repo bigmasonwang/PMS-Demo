@@ -1,7 +1,10 @@
 import React from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { useMessagesContext } from '@/context/MessagesContext'
+import useSWR from 'swr'
+import { Ticket } from '@/types'
+
+const fetcher = (url: string) => fetch(url).then(r => r.json())
 
 const NAV_ITEMS = [
   { href: '/', label: 'Bookings' },
@@ -10,7 +13,8 @@ const NAV_ITEMS = [
 
 export function Sidebar() {
   const router = useRouter()
-  const { unreadCount } = useMessagesContext()
+  const { data: tickets } = useSWR<Ticket[]>('/api/tickets', fetcher)
+  const unreadCount = tickets?.filter(t => t.unread).length ?? 0
 
   return (
     <nav style={{

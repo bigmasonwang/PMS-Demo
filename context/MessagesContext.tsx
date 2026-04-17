@@ -6,10 +6,6 @@ import React, {
   ReactNode,
 } from 'react'
 import { useRouter } from 'next/router'
-import useSWR from 'swr'
-import { Ticket } from '@/types'
-
-const fetcher = (url: string) => fetch(url).then(r => r.json())
 
 interface House {
   id: string
@@ -27,8 +23,6 @@ interface MessagesContextValue {
   setCurrentHouse: (house: House | null) => void
   activeTicketId: string | null
   setActiveTicketId: (id: string | null) => void
-  tickets: Ticket[] | undefined
-  unreadCount: number
 }
 
 const MessagesContext = createContext<MessagesContextValue | null>(null)
@@ -37,9 +31,6 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
   const [currentHouse, setCurrentHouse] = useState<House | null>(null)
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null)
-  const { data: tickets } = useSWR<Ticket[]>('/api/tickets', fetcher)
-
-  const unreadCount = tickets?.filter(t => t.unread).length ?? 0
 
   useEffect(() => {
     const houseId = router.query.houseId as string
@@ -64,8 +55,6 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
         setCurrentHouse,
         activeTicketId,
         setActiveTicketId,
-        tickets,
-        unreadCount,
       }}
     >
       {children}
@@ -80,4 +69,4 @@ export function useMessagesContext() {
 }
 
 export { HOUSES }
-export type { House, Ticket }
+export type { House }
