@@ -14,3 +14,11 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
+.room-row:hover {
+  background: #f0f7ff;
+}
+
+.day-cell:hover {
+  background: #e3f2fd;
+}

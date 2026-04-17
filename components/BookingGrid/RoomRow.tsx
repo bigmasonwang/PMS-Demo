@@ -37,7 +37,7 @@ export function RoomRow({
 }: RoomRowProps) {
   console.log("render", rowId);
 
-  const { hoveredCell, setHoveredCell, config } = useAppContext();
+  const { config } = useAppContext();
 
   const visibleBookings = useMemo(() => {
     return bookings
@@ -70,15 +70,13 @@ export function RoomRow({
       });
   }, [bookings, visibleStartIndex, visibleEndIndex, config.dateRangeStart]);
 
-  const isHovered = hoveredCell?.rowId === rowId;
-
   return (
     <div
+      className="room-row"
       style={{
         display: "flex",
         alignItems: "center",
         borderBottom: "1px solid #eee",
-        background: isHovered ? "#f0f7ff" : "white",
       }}
     >
       <div
@@ -102,23 +100,18 @@ export function RoomRow({
           { length: visibleEndIndex - visibleStartIndex + 1 },
           (_, i) => {
             const dayIndex = visibleStartIndex + i;
-            const isCellHovered =
-              hoveredCell?.rowId === rowId &&
-              hoveredCell?.dayIndex === dayIndex;
             return (
               <div
                 key={dayIndex}
+                className="day-cell"
                 style={{
                   position: "absolute",
                   left: (dayIndex - visibleStartIndex) * COLUMN_WIDTH_PX,
                   width: COLUMN_WIDTH_PX,
                   height: 40,
-                  background: isCellHovered ? "#e3f2fd" : "transparent",
                   borderRight: "1px solid #f0f0f0",
                   cursor: "default",
                 }}
-                onMouseEnter={() => setHoveredCell({ rowId, dayIndex })}
-                onMouseLeave={() => setHoveredCell(null)}
               />
             );
           },
