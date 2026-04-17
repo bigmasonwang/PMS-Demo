@@ -22,6 +22,10 @@ const STATUS_COLORS: Record<BookingStatus, string> = {
   cancelled: "#F44336",
 };
 
+const getBookingStatus = (status: BookingStatus): string => {
+  return STATUS_COLORS[status] ?? "#ccc";
+};
+
 export function RoomRow({
   rowId,
   rowName,
@@ -65,10 +69,6 @@ export function RoomRow({
         return { booking: b, startDay, endDay, color };
       });
   }, [bookings, visibleStartIndex, visibleEndIndex, config.dateRangeStart]);
-
-  const getBookingStatus = (status: BookingStatus): string => {
-    return STATUS_COLORS[status] ?? "#ccc";
-  };
 
   const isHovered = hoveredCell?.rowId === rowId;
 
