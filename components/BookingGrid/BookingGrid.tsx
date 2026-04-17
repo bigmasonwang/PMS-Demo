@@ -2,7 +2,7 @@ import React from 'react'
 import { Booking, RoomUnit } from '@/types'
 import { useVisibleRange } from '@/hooks/useVisibleRange'
 import { RoomRow } from './RoomRow'
-import {useAppContext} from "@/context/AppContext";
+import { APP_CONFIG } from "@/lib/config";
 
 const COLUMN_WIDTH_PX = 48
 const TOTAL_DAYS = 30
@@ -23,7 +23,7 @@ function getDayLabels(startDate: string, totalDays: number): string[] {
 
 export function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGridProps) {
   const { visibleRange, handleScroll } = useVisibleRange()
-  const { config } = useAppContext()
+  const config = APP_CONFIG
 
   const startDate = new Date().toISOString().split('T')[0]
   const dayLabels = getDayLabels(startDate, TOTAL_DAYS)

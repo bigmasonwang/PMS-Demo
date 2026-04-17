@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Booking, BookingStatus } from "@/types";
-import { useAppContext } from "@/context/AppContext";
+import { APP_CONFIG } from "@/lib/config";
 
 const COLUMN_WIDTH_PX = 48;
 
@@ -37,7 +37,7 @@ export function RoomRow({
 }: RoomRowProps) {
   console.log("render", rowId);
 
-  const { config } = useAppContext();
+  const config = APP_CONFIG;
 
   const visibleBookings = useMemo(() => {
     return bookings

@@ -20,6 +20,10 @@
 
 `MessagesProvider` 在 `_app.tsx` 中包裹所有页面，导致 Bookings 页面也被消息相关的状态和 `useRouter` 监听影响。消息逻辑不应该耦合到无关页面。
 
+### `AppContext` 用 Context 传递静态配置
+
+移除 `hoveredCell` 后，`AppContext` 只剩一个不会变化的 `config` 对象。用 React Context 传递静态数据是不必要的开销，增加了 Provider 嵌套层级。
+
 <!-- 列出你识别出的每个问题 -->
 
 ## 应用的修复
@@ -35,6 +39,10 @@
 ### 用 CSS `:hover` 替代 `hoveredCell` React state
 
 行高亮和格子高亮是纯视觉效果，不需要通过 React state 管理。改用 CSS class（`.room-row:hover`、`.day-cell:hover`）实现，从 `RoomRow` 中移除 `hoveredCell`/`setHoveredCell` 的使用，并从 `AppContext` 中彻底移除 `hoveredCell` 状态。鼠标移动不再触发任何 re-render。
+
+### 移除 `AppContext`，改为模块级常量
+
+`config` 是静态数据，不需要 Context。移除 `AppProvider`，将配置导出为 `APP_CONFIG` 常量（`lib/config.ts`），组件直接 import 使用。`_app.tsx` 不再有任何 Provider 包裹。
 
 <!-- 对于每个修复：你改变了什么，为什么，以及你选择了什么方法 -->
 
