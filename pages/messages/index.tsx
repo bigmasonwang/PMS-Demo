@@ -1,7 +1,6 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import type { GetServerSideProps, NextPage } from 'next'
 import { useRouter } from 'next/router'
-import useSWR from 'swr'
 import { Ticket } from '@/types'
 import { useMessagesContext } from '@/context/MessagesContext'
 
@@ -9,19 +8,9 @@ interface MessagesPageProps {
   initialTicketId: string | null
 }
 
-const fetcher = (url: string) => fetch(url).then(r => r.json())
-
 const MessagesPage: NextPage<MessagesPageProps> = ({ initialTicketId }) => {
   const router = useRouter()
-  const { activeTicketId, setActiveTicketId, setUnreadCount } = useMessagesContext()
-  const { data: tickets } = useSWR<Ticket[]>('/api/tickets', fetcher)
-
-  // Sync unread count into context
-  useEffect(() => {
-    if (tickets) {
-      setUnreadCount(tickets.filter(t => t.unread).length)
-    }
-  }, [tickets, setUnreadCount])
+  const { activeTicketId, setActiveTicketId, tickets } = useMessagesContext()
 
   // Use ticketId from URL or prop
   const currentTicketId = (router.query.ticketId as string) ?? initialTicketId ?? activeTicketId

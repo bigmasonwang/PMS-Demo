@@ -8,6 +8,10 @@
 
 `RoomRow` 组件中 `getBookingStatus` 以 `const` 箭头函数定义在 `useMemo` 之后，但在 `useMemo` 回调内被调用。`const` 变量在声明之前无法访问，导致 `ReferenceError: Cannot access 'getBookingStatus' before initialization`，页面无法渲染。
 
+### Sidebar 未读数只有访问 Messages 页面后才显示
+
+`unreadCount` 初始值为 0，只有在 `/messages` 页面渲染后，`useEffect` 才通过 SWR 获取 tickets 并调用 `setUnreadCount`。用户在 `/`（Bookings）页面时，Sidebar 的未读 badge 永远不显示。
+
 <!-- 列出你识别出的每个问题 -->
 
 ## 应用的修复
@@ -15,6 +19,10 @@
 ### 将 `getBookingStatus` 提取为模块级函数
 
 将 `getBookingStatus` 从组件内移到组件外部作为模块级常量。该函数是纯函数，只依赖模块级的 `STATUS_COLORS`，不需要访问组件状态，放在组件外更合理，同时也避免了每次 render 重新创建函数。
+
+### 将 tickets 数据获取移到 `MessagesProvider`
+
+将 SWR 的 `/api/tickets` 请求从 `/messages` 页面移到 `MessagesProvider` 中，`unreadCount` 直接从 tickets 数据计算得出。这样无论用户在哪个页面，Sidebar 都能正确显示未读数。`/messages` 页面改为从 context 获取 tickets，避免重复请求（SWR 会自动去重相同 key 的请求）。
 
 <!-- 对于每个修复：你改变了什么，为什么，以及你选择了什么方法 -->
 
