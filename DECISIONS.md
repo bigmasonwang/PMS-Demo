@@ -24,6 +24,10 @@
 
 移除 `hoveredCell` 后，`AppContext` 只剩一个不会变化的 `config` 对象。用 React Context 传递静态数据是不必要的开销，增加了 Provider 嵌套层级。
 
+### 配置常量多处重复定义，且 config 中已有的值被忽略
+
+`COLUMN_WIDTH_PX = 48` 在 `BookingGrid`、`RoomRow`、`useVisibleRange` 三处重复定义。`TOTAL_DAYS = 30` 在 `BookingGrid` 硬编码，与 config 的 `dateRangeEnd`（+30天）重复。`VISIBLE_COLUMNS = 14` 在 `useVisibleRange` 硬编码，config 的 `visibleColumnsBuffer = 2` 从未被使用。`BookingGrid` 还单独计算了 `startDate`，与 config 的 `dateRangeStart` 重复。
+
 <!-- 列出你识别出的每个问题 -->
 
 ## 应用的修复
@@ -43,6 +47,10 @@
 ### 移除 `AppContext`，改为模块级常量
 
 `config` 是静态数据，不需要 Context。移除 `AppProvider`，将配置导出为 `APP_CONFIG` 常量（`lib/config.ts`），组件直接 import 使用。`_app.tsx` 不再有任何 Provider 包裹。
+
+### 统一配置常量到 `lib/config.ts`
+
+将 `columnWidthPx`、`totalDays`、`visibleColumns` 统一在 `APP_CONFIG` 中管理，移除各组件的本地重复定义。`BookingGrid` 的 `startDate` 改为使用 `config.dateRangeStart`。将无用的 `visibleColumnsBuffer` 替换为实际使用的 `visibleColumns: 14`。
 
 <!-- 对于每个修复：你改变了什么，为什么，以及你选择了什么方法 -->
 

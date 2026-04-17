@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { Booking, BookingStatus } from "@/types";
 import { APP_CONFIG } from "@/lib/config";
 
-const COLUMN_WIDTH_PX = 48;
+const { columnWidthPx } = APP_CONFIG;
 
 interface RoomRowProps {
   rowId: string;
@@ -106,8 +106,8 @@ export function RoomRow({
                 className="day-cell"
                 style={{
                   position: "absolute",
-                  left: (dayIndex - visibleStartIndex) * COLUMN_WIDTH_PX,
-                  width: COLUMN_WIDTH_PX,
+                  left: (dayIndex - visibleStartIndex) * columnWidthPx,
+                  width: columnWidthPx,
                   height: 40,
                   borderRight: "1px solid #f0f0f0",
                   cursor: "default",
@@ -121,13 +121,13 @@ export function RoomRow({
         {visibleBookings.map(({ booking, startDay, endDay, color }) => {
           const left = Math.max(
             0,
-            (startDay - visibleStartIndex) * COLUMN_WIDTH_PX,
+            (startDay - visibleStartIndex) * columnWidthPx,
           );
           const width =
             (Math.min(endDay, visibleEndIndex) -
               Math.max(startDay, visibleStartIndex) +
               1) *
-            COLUMN_WIDTH_PX;
+            columnWidthPx;
           return (
             <div
               key={booking.id}

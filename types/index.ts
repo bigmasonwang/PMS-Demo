@@ -44,7 +44,8 @@ export interface Ticket {
 export interface AppConfig {
   dateRangeStart: string
   dateRangeEnd: string
+  totalDays: number
   columnWidthPx: number
-  visibleColumnsBuffer: number
+  visibleColumns: number
   bookingHeaderBackground: string
 }

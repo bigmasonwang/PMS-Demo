@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
+import { APP_CONFIG } from '@/lib/config'
 
-const COLUMN_WIDTH_PX = 48
-const VISIBLE_COLUMNS = 14
+const { columnWidthPx, visibleColumns } = APP_CONFIG
 
 interface VisibleRange {
   startIndex: number
@@ -17,9 +17,9 @@ export function useVisibleRange() {
   }, [])
 
   const visibleRange: VisibleRange = {
-    startIndex: Math.floor(scrollLeft / COLUMN_WIDTH_PX),
-    endIndex: Math.floor(scrollLeft / COLUMN_WIDTH_PX) + VISIBLE_COLUMNS,
-    offsetPx: scrollLeft % COLUMN_WIDTH_PX,
+    startIndex: Math.floor(scrollLeft / columnWidthPx),
+    endIndex: Math.floor(scrollLeft / columnWidthPx) + visibleColumns,
+    offsetPx: scrollLeft % columnWidthPx,
   }
 
   return { visibleRange, handleScroll, scrollLeft }

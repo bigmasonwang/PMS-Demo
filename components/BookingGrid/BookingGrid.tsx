@@ -4,8 +4,7 @@ import { useVisibleRange } from '@/hooks/useVisibleRange'
 import { RoomRow } from './RoomRow'
 import { APP_CONFIG } from "@/lib/config";
 
-const COLUMN_WIDTH_PX = 48
-const TOTAL_DAYS = 30
+const { columnWidthPx, totalDays } = APP_CONFIG
 
 interface BookingGridProps {
   roomUnits: RoomUnit[]
@@ -25,8 +24,7 @@ export function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGrid
   const { visibleRange, handleScroll } = useVisibleRange()
   const config = APP_CONFIG
 
-  const startDate = new Date().toISOString().split('T')[0]
-  const dayLabels = getDayLabels(startDate, TOTAL_DAYS)
+  const dayLabels = getDayLabels(config.dateRangeStart, totalDays)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
@@ -45,13 +43,13 @@ export function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGrid
         >
           {Array.from({ length: visibleRange.endIndex - visibleRange.startIndex + 1 }, (_, i) => {
             const dayIndex = visibleRange.startIndex + i
-            if (dayIndex >= TOTAL_DAYS) return null
+            if (dayIndex >= totalDays) return null
             return (
               <div
                 key={dayIndex}
                 style={{
-                  width: COLUMN_WIDTH_PX,
-                  minWidth: COLUMN_WIDTH_PX,
+                  width: columnWidthPx,
+                  minWidth: columnWidthPx,
                   padding: '8px 4px',
                   fontSize: 11,
                   textAlign: 'center',
@@ -71,7 +69,7 @@ export function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGrid
         style={{ flex: 1, overflowX: 'auto', overflowY: 'auto' }}
         onScroll={handleScroll}
       >
-        <div style={{ minWidth: TOTAL_DAYS * COLUMN_WIDTH_PX + 140 }}>
+        <div style={{ minWidth: totalDays * columnWidthPx + 140 }}>
           {roomUnits.map(room => {
             const roomBookings = bookings.filter(
               b => b.roomUnit.roomId === room.id
@@ -84,7 +82,7 @@ export function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGrid
                 bookings={roomBookings}
                 visibleStartIndex={visibleRange.startIndex}
                 visibleEndIndex={visibleRange.endIndex}
-                totalDays={TOTAL_DAYS}
+                totalDays={totalDays}
                 onBookingClick={onBookingClick}
               />
             )
