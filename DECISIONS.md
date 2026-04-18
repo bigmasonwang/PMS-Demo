@@ -36,6 +36,10 @@
 
 水平滚动时 Room 名称列跟着一起滚走，用户看不到当前行对应哪个房间。
 
+### 打开/关闭 booking drawer 导致所有 RoomRow re-render
+
+点击 booking 更新 `selectedBooking` state，触发 `BookingsPage` re-render，`BookingGrid` 跟着 re-render，所有 30 个 RoomRow 全部重新渲染，即使 booking 数据没有任何变化。
+
 <!-- 列出你识别出的每个问题 -->
 
 ## 应用的修复
@@ -63,6 +67,10 @@
 ### 移除虚拟列渲染，改用原生滚动 + sticky 定位
 
 移除 `useVisibleRange` hook，不再通过 React state 驱动滚动。改为渲染所有 30 天的列，用浏览器原生滚动。Header 和 body 放在同一个滚动容器内，header 用 `position: sticky; top: 0` 固定在顶部，Room 名称列用 `position: sticky; left: 0` 固定在左侧。滚动不再触发任何 re-render，同时修复了 header 日期与 body 格子错位的 bug。RoomRow 移除 `visibleStartIndex`/`visibleEndIndex`/`totalDays` props，渲染所有 bookings 并 clamp 负数 `startDay` 防止 bar 超出左边界。
+
+### `BookingGrid` 加 `React.memo` 避免 drawer 开关时的无效 re-render
+
+`BookingGrid` 的三个 props（`bookings` 来自 SWR 引用稳定、`roomUnits` 是模块常量、`onBookingClick` 是 `setSelectedBooking` 引用稳定）在 drawer 开关时都不变，`React.memo` 的浅比较即可跳过整个 grid 的 re-render。
 
 <!-- 对于每个修复：你改变了什么，为什么，以及你选择了什么方法 -->
 

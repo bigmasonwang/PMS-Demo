@@ -17,7 +17,7 @@ const dayLabels = Array.from({ length: totalDays }, (_, i) => {
   return `${d.getMonth() + 1}/${d.getDate()}`
 })
 
-export function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGridProps) {
+export const BookingGrid = React.memo(function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGridProps) {
   return (
     <div style={{ flex: 1, overflow: 'auto' }}>
       <div style={{ minWidth: totalDays * columnWidthPx + 140 }}>
@@ -63,4 +63,4 @@ export function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGrid
       </div>
     </div>
   )
-}
+})
