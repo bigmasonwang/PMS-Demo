@@ -40,6 +40,10 @@
 
 点击 booking 更新 `selectedBooking` state，触发 `BookingsPage` re-render，`BookingGrid` 跟着 re-render，所有 30 个 RoomRow 全部重新渲染，即使 booking 数据没有任何变化。
 
+### `/messages` 页面使用 `getServerSideProps` 只为读取 query param
+
+`getServerSideProps` 只从 `context.query` 读取 `ticketId` 传给组件，但客户端的 `router.query` 就能拿到同样的值。强制 SSR 导致每次点击 ticket 都会发起一个 `_next/data/development/messages.json` 的服务端请求，增加了不必要的延迟。
+
 <!-- 列出你识别出的每个问题 -->
 
 ## 应用的修复
@@ -71,6 +75,10 @@
 ### `BookingGrid` 加 `React.memo` 避免 drawer 开关时的无效 re-render
 
 `BookingGrid` 的三个 props（`bookings` 来自 SWR 引用稳定、`roomUnits` 是模块常量、`onBookingClick` 是 `setSelectedBooking` 引用稳定）在 drawer 开关时都不变，`React.memo` 的浅比较即可跳过整个 grid 的 re-render。
+
+### 移除 `getServerSideProps`，改为纯客户端路由
+
+移除 `getServerSideProps` 和 `initialTicketId` prop，`currentTicketId` 直接从 `router.query.ticketId` 读取。页面不再强制 SSR，点击 ticket 切换时走客户端路由，不再触发 `_next/data/.../messages.json` 的服务端请求。
 
 <!-- 对于每个修复：你改变了什么，为什么，以及你选择了什么方法 -->
 

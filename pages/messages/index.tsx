@@ -1,5 +1,5 @@
 import React from 'react'
-import type { GetServerSideProps, NextPage } from 'next'
+import type { NextPage } from 'next'
 import { useRouter } from 'next/router'
 import useSWR from 'swr'
 import { Ticket } from '@/types'
@@ -7,16 +7,12 @@ import { MessagesProvider, useMessagesContext } from '@/context/MessagesContext'
 
 const fetcher = (url: string) => fetch(url).then(r => r.json())
 
-interface MessagesPageProps {
-  initialTicketId: string | null
-}
-
-function MessagesContent({ initialTicketId }: MessagesPageProps) {
+function MessagesContent() {
   const router = useRouter()
   const { activeTicketId } = useMessagesContext()
   const { data: tickets } = useSWR<Ticket[]>('/api/tickets', fetcher)
 
-  const currentTicketId = (router.query.ticketId as string) ?? initialTicketId ?? activeTicketId
+  const currentTicketId = (router.query.ticketId as string) ?? activeTicketId
 
   const handleTicketClick = (ticket: Ticket) => {
     router.push(`/messages?ticketId=${ticket.id}&houseId=${ticket.houseId}`)
@@ -117,21 +113,12 @@ function MessagesContent({ initialTicketId }: MessagesPageProps) {
   )
 }
 
-const MessagesPage: NextPage<MessagesPageProps> = ({ initialTicketId }) => {
+const MessagesPage: NextPage = () => {
   return (
     <MessagesProvider>
-      <MessagesContent initialTicketId={initialTicketId} />
+      <MessagesContent />
     </MessagesProvider>
   )
-}
-
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  const ticketId = (context.query.ticketId as string) ?? null
-  return {
-    props: {
-      initialTicketId: ticketId,
-    },
-  }
 }
 
 export default MessagesPage
