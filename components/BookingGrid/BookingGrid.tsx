@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { Booking, RoomUnit } from '@/types'
 import { RoomRow } from './RoomRow'
 import { APP_CONFIG } from "@/lib/config";
@@ -17,7 +17,22 @@ const dayLabels = Array.from({ length: totalDays }, (_, i) => {
   return `${d.getMonth() + 1}/${d.getDate()}`
 })
 
+const EMPTY_BOOKINGS: Booking[] = []
+
 export const BookingGrid = React.memo(function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGridProps) {
+  const bookingsByRoom = useMemo(() => {
+    const map = new Map<string, Booking[]>()
+    for (const b of bookings) {
+      const arr = map.get(b.roomUnit.roomId)
+      if (arr) {
+        arr.push(b)
+      } else {
+        map.set(b.roomUnit.roomId, [b])
+      }
+    }
+    return map
+  }, [bookings])
+
   return (
     <div style={{ flex: 1, overflow: 'auto' }}>
       <div style={{ minWidth: totalDays * columnWidthPx + 140 }}>
@@ -46,19 +61,14 @@ export const BookingGrid = React.memo(function BookingGrid({ roomUnits, bookings
         </div>
 
         {/* Grid body */}
-        {roomUnits.map(room => {
-          const roomBookings = bookings.filter(
-            b => b.roomUnit.roomId === room.id
-          )
-          return (
-            <RoomRow
-              key={room.id}
-              rowName={room.name}
-              bookings={roomBookings}
-              onBookingClick={onBookingClick}
-            />
-          )
-        })}
+        {roomUnits.map(room => (
+          <RoomRow
+            key={room.id}
+            rowName={room.name}
+            bookings={bookingsByRoom.get(room.id) ?? EMPTY_BOOKINGS}
+            onBookingClick={onBookingClick}
+          />
+        ))}
       </div>
     </div>
   )

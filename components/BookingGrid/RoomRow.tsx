@@ -22,7 +22,7 @@ const getBookingStatus = (status: BookingStatus): string => {
   return STATUS_COLORS[status] ?? "#ccc";
 };
 
-export function RoomRow({
+export const RoomRow = React.memo(function RoomRow({
   rowName,
   bookings,
   onBookingClick,
@@ -121,4 +121,4 @@ export function RoomRow({
       </div>
     </div>
   );
-}
+});
