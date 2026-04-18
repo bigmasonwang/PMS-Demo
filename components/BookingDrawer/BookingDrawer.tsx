@@ -1,13 +1,12 @@
 import React from 'react'
 import useSWR from 'swr'
 import { Booking, BookingDetail } from '@/types'
+import { fetcher } from '@/lib/fetcher'
 
 interface BookingDrawerProps {
   booking: Booking | null
   onClose: () => void
 }
-
-const fetcher = (url: string) => fetch(url).then(r => r.json())
 
 const STATUS_LABELS: Record<string, string> = {
   confirmed: 'Confirmed',

@@ -5,8 +5,7 @@ import { Booking, RoomUnit } from '@/types'
 import { BookingGrid } from '@/components/BookingGrid/BookingGrid'
 import { BookingDrawer } from '@/components/BookingDrawer/BookingDrawer'
 import { ROOM_UNITS } from '@/lib/mockData'
-
-const fetcher = (url: string) => fetch(url).then(r => r.json())
+import { fetcher } from '@/lib/fetcher'
 
 const BookingsPage: NextPage = () => {
   const { data: bookings, isLoading } = useSWR<Booking[]>('/api/bookings', fetcher)

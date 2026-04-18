@@ -48,6 +48,10 @@
 
 `BookingGrid` 在 body 中对 30 个 room 各自调用 `bookings.filter(b => b.roomUnit.roomId === room.id)`，每次 render 都是 O(rooms × bookings) ≈ 1500 次操作，并且每次都生成 30 个全新的 `roomBookings` 数组引用。`RoomRow` 本身又没有 `React.memo`，即使 props 内容不变也会全部重新渲染。`BookingGrid` 的 memo 只能挡住 drawer 开关这一种场景——一旦 SWR revalidate（focus、重新挂载、数据变化）返回新的 `bookings` 数组，这两个问题会叠加放大 RoomRow 的无效 re-render。
 
+### `fetcher` 函数在 4 个文件重复定义，且没有错误处理
+
+`const fetcher = (url: string) => fetch(url).then(r => r.json())` 在 `pages/index.tsx`、`BookingDrawer`、`Sidebar`、`messages/index.tsx` 各定义一次。并且没有检查 `r.ok`，API 返回非 200 时不会抛错，SWR 会把错误响应当作正常数据使用。
+
 <!-- 列出你识别出的每个问题 -->
 
 ## 应用的修复
@@ -87,6 +91,10 @@
 ### `BookingGrid` 预计算 `bookingsByRoom` Map + `RoomRow` 加 `React.memo`
 
 在 `BookingGrid` 中用 `useMemo` 按 `roomId` 一次性构建 `Map<string, Booking[]>`，依赖仅 `bookings`。渲染 body 时从 map 中 `get(room.id) ?? EMPTY_BOOKINGS`（模块级空数组常量，保证空房间的 `bookings` prop 引用也稳定）。`RoomRow` 用 `React.memo` 包裹。三者配合后：SWR revalidate 返回相同数据时，map 命中缓存，每个 room 拿到的数组引用不变，RoomRow memo 全部 bail；真的有数据变化时，只有对应 room 的数组引用变化，只重渲染那一行。过滤开销从每次 render 的 O(rooms × bookings) 降到数据变化时的 O(bookings)。保留 `BookingGrid` 的 `React.memo` 作为额外保护层——虽然 RoomRow 的 memo 已能吸收多数情况，但它能让上层 state 变化时连 header 和 30 个 RoomRow 的元素创建都省掉，成本低、收益小但稳。
+
+### 提取共享 `fetcher` 到 `lib/fetcher.ts`，加错误处理
+
+将 4 个文件中重复的 `fetcher` 函数提取到 `lib/fetcher.ts`，统一 import。新的 fetcher 检查 `r.ok`，非 200 响应时抛出错误，SWR 能正确进入 error 状态而不是把错误响应当作正常数据。
 
 <!-- 对于每个修复：你改变了什么，为什么，以及你选择了什么方法 -->
 

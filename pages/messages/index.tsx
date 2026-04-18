@@ -4,8 +4,7 @@ import { useRouter } from 'next/router'
 import useSWR from 'swr'
 import { Ticket } from '@/types'
 import { MessagesProvider, useMessagesContext } from '@/context/MessagesContext'
-
-const fetcher = (url: string) => fetch(url).then(r => r.json())
+import { fetcher } from '@/lib/fetcher'
 
 function MessagesContent() {
   const router = useRouter()
