@@ -28,6 +28,14 @@
 
 `COLUMN_WIDTH_PX = 48` 在 `BookingGrid`、`RoomRow`、`useVisibleRange` 三处重复定义。`TOTAL_DAYS = 30` 在 `BookingGrid` 硬编码，与 config 的 `dateRangeEnd`（+30天）重复。`VISIBLE_COLUMNS = 14` 在 `useVisibleRange` 硬编码，config 的 `visibleColumnsBuffer = 2` 从未被使用。`BookingGrid` 还单独计算了 `startDate`，与 config 的 `dateRangeStart` 重复。
 
+### 水平滚动通过 React state 驱动，导致所有 RoomRow 频繁 re-render
+
+`useVisibleRange` 在每次滚动时更新 `scrollLeft` state，计算出 `visibleStartIndex`/`visibleEndIndex` 传给所有 RoomRow。每次滚动事件都触发整个网格 re-render。同时 header 和 body 的滚动不同步 — header 用 `overflow: hidden` 不滚动，根据 visible range 渲染部分日期列，导致日期和格子错位。
+
+### Room 名称列没有固定在左侧
+
+水平滚动时 Room 名称列跟着一起滚走，用户看不到当前行对应哪个房间。
+
 <!-- 列出你识别出的每个问题 -->
 
 ## 应用的修复
@@ -51,6 +59,10 @@
 ### 统一配置常量到 `lib/config.ts`
 
 将 `columnWidthPx`、`totalDays`、`visibleColumns` 统一在 `APP_CONFIG` 中管理，移除各组件的本地重复定义。`BookingGrid` 的 `startDate` 改为使用 `dateRangeStart`。将无用的 `visibleColumnsBuffer` 替换为实际使用的 `visibleColumns: 14`。`getDayLabels` 函数移到模块级，输入都是静态常量，只计算一次，避免每次 render 重复生成。
+
+### 移除虚拟列渲染，改用原生滚动 + sticky 定位
+
+移除 `useVisibleRange` hook，不再通过 React state 驱动滚动。改为渲染所有 30 天的列，用浏览器原生滚动。Header 和 body 放在同一个滚动容器内，header 用 `position: sticky; top: 0` 固定在顶部，Room 名称列用 `position: sticky; left: 0` 固定在左侧。滚动不再触发任何 re-render，同时修复了 header 日期与 body 格子错位的 bug。RoomRow 移除 `visibleStartIndex`/`visibleEndIndex`/`totalDays` props，渲染所有 bookings 并 clamp 负数 `startDay` 防止 bar 超出左边界。
 
 <!-- 对于每个修复：你改变了什么，为什么，以及你选择了什么方法 -->
 

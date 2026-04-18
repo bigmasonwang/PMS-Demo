@@ -2,15 +2,12 @@ import React, { useMemo } from "react";
 import { Booking, BookingStatus } from "@/types";
 import { APP_CONFIG } from "@/lib/config";
 
-const { columnWidthPx } = APP_CONFIG;
+const { columnWidthPx, totalDays, dateRangeStart } = APP_CONFIG;
 
 interface RoomRowProps {
   rowId: string;
   rowName: string;
   bookings: Booking[];
-  visibleStartIndex: number;
-  visibleEndIndex: number;
-  totalDays: number;
   onBookingClick: (booking: Booking) => void;
 }
 
@@ -30,45 +27,24 @@ export function RoomRow({
   rowId,
   rowName,
   bookings,
-  visibleStartIndex,
-  visibleEndIndex,
-  totalDays,
   onBookingClick,
 }: RoomRowProps) {
   console.log("render", rowId);
 
-  const config = APP_CONFIG;
-
-  const visibleBookings = useMemo(() => {
-    return bookings
-      .filter((b) => {
-        const startDay = Math.floor(
-          (new Date(b.checkIn).getTime() -
-            new Date(config.dateRangeStart).getTime()) /
-            (1000 * 60 * 60 * 24),
-        );
-        const endDay = Math.floor(
-          (new Date(b.checkOut).getTime() -
-            new Date(config.dateRangeStart).getTime()) /
-            (1000 * 60 * 60 * 24),
-        );
-        return endDay >= visibleStartIndex && startDay <= visibleEndIndex;
-      })
-      .map((b) => {
-        const startDay = Math.floor(
-          (new Date(b.checkIn).getTime() -
-            new Date(config.dateRangeStart).getTime()) /
-            (1000 * 60 * 60 * 24),
-        );
-        const endDay = Math.floor(
-          (new Date(b.checkOut).getTime() -
-            new Date(config.dateRangeStart).getTime()) /
-            (1000 * 60 * 60 * 24),
-        );
-        const color = getBookingStatus(b.status);
-        return { booking: b, startDay, endDay, color };
-      });
-  }, [bookings, visibleStartIndex, visibleEndIndex, config.dateRangeStart]);
+  const bookingBars = useMemo(() => {
+    return bookings.map((b) => {
+      const startDay = Math.floor(
+        (new Date(b.checkIn).getTime() - new Date(dateRangeStart).getTime()) /
+          (1000 * 60 * 60 * 24),
+      );
+      const endDay = Math.floor(
+        (new Date(b.checkOut).getTime() - new Date(dateRangeStart).getTime()) /
+          (1000 * 60 * 60 * 24),
+      );
+      const color = getBookingStatus(b.status);
+      return { booking: b, startDay, endDay, color };
+    });
+  }, [bookings]);
 
   return (
     <div
@@ -88,7 +64,9 @@ export function RoomRow({
           fontSize: 13,
           borderRight: "1px solid #eee",
           background: "white",
-          zIndex: 1,
+          position: "sticky",
+          left: 0,
+          zIndex: 3,
         }}
       >
         {rowName}
@@ -96,38 +74,26 @@ export function RoomRow({
 
       <div style={{ position: "relative", height: 40, flex: 1 }}>
         {/* Day cell backgrounds */}
-        {Array.from(
-          { length: visibleEndIndex - visibleStartIndex + 1 },
-          (_, i) => {
-            const dayIndex = visibleStartIndex + i;
-            return (
-              <div
-                key={dayIndex}
-                className="day-cell"
-                style={{
-                  position: "absolute",
-                  left: (dayIndex - visibleStartIndex) * columnWidthPx,
-                  width: columnWidthPx,
-                  height: 40,
-                  borderRight: "1px solid #f0f0f0",
-                  cursor: "default",
-                }}
-              />
-            );
-          },
-        )}
+        {Array.from({ length: totalDays }, (_, dayIndex) => (
+          <div
+            key={dayIndex}
+            className="day-cell"
+            style={{
+              position: "absolute",
+              left: dayIndex * columnWidthPx,
+              width: columnWidthPx,
+              height: 40,
+              borderRight: "1px solid #f0f0f0",
+              cursor: "default",
+            }}
+          />
+        ))}
 
         {/* Booking bars */}
-        {visibleBookings.map(({ booking, startDay, endDay, color }) => {
-          const left = Math.max(
-            0,
-            (startDay - visibleStartIndex) * columnWidthPx,
-          );
-          const width =
-            (Math.min(endDay, visibleEndIndex) -
-              Math.max(startDay, visibleStartIndex) +
-              1) *
-            columnWidthPx;
+        {bookingBars.map(({ booking, startDay, endDay, color }) => {
+          const clampedStart = Math.max(0, startDay);
+          const left = clampedStart * columnWidthPx;
+          const width = (endDay - clampedStart + 1) * columnWidthPx;
           return (
             <div
               key={booking.id}

@@ -1,6 +1,5 @@
 import React from 'react'
 import { Booking, RoomUnit } from '@/types'
-import { useVisibleRange } from '@/hooks/useVisibleRange'
 import { RoomRow } from './RoomRow'
 import { APP_CONFIG } from "@/lib/config";
 
@@ -19,70 +18,48 @@ const dayLabels = Array.from({ length: totalDays }, (_, i) => {
 })
 
 export function BookingGrid({ roomUnits, bookings, onBookingClick }: BookingGridProps) {
-  const { visibleRange, handleScroll } = useVisibleRange()
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      {/* Header row */}
-      <div style={{ display: 'flex', borderBottom: '2px solid #ddd', background: '#fafafa' }}>
-        <div style={{ width: 140, minWidth: 140, padding: '8px 12px', fontWeight: 600, fontSize: 13, borderRight: '1px solid #eee', background: bookingHeaderBackground }}>
-          Room
+    <div style={{ flex: 1, overflow: 'auto' }}>
+      <div style={{ minWidth: totalDays * columnWidthPx + 140 }}>
+        {/* Header row */}
+        <div style={{ display: 'flex', borderBottom: '2px solid #ddd', background: '#fafafa', position: 'sticky', top: 0, zIndex: 4 }}>
+          <div style={{ width: 140, minWidth: 140, padding: '8px 12px', fontWeight: 600, fontSize: 13, borderRight: '1px solid #eee', background: bookingHeaderBackground, position: 'sticky', left: 0, zIndex: 5 }}>
+            Room
+          </div>
+          {dayLabels.map((label, dayIndex) => (
+            <div
+              key={dayIndex}
+              style={{
+                width: columnWidthPx,
+                minWidth: columnWidthPx,
+                padding: '8px 4px',
+                fontSize: 11,
+                textAlign: 'center',
+                borderRight: '1px solid #eee',
+                color: '#666',
+                background: bookingHeaderBackground,
+              }}
+            >
+              {label}
+            </div>
+          ))}
         </div>
-        <div
-          style={{
-            flex: 1,
-            overflow: 'hidden',
-            display: 'flex',
-            background: bookingHeaderBackground
-          }}
-        >
-          {Array.from({ length: visibleRange.endIndex - visibleRange.startIndex + 1 }, (_, i) => {
-            const dayIndex = visibleRange.startIndex + i
-            if (dayIndex >= totalDays) return null
-            return (
-              <div
-                key={dayIndex}
-                style={{
-                  width: columnWidthPx,
-                  minWidth: columnWidthPx,
-                  padding: '8px 4px',
-                  fontSize: 11,
-                  textAlign: 'center',
-                  borderRight: '1px solid #eee',
-                  color: '#666',
-                }}
-              >
-                {dayLabels[dayIndex]}
-              </div>
-            )
-          })}
-        </div>
-      </div>
 
-      {/* Scrollable grid body */}
-      <div
-        style={{ flex: 1, overflowX: 'auto', overflowY: 'auto' }}
-        onScroll={handleScroll}
-      >
-        <div style={{ minWidth: totalDays * columnWidthPx + 140 }}>
-          {roomUnits.map(room => {
-            const roomBookings = bookings.filter(
-              b => b.roomUnit.roomId === room.id
-            )
-            return (
-              <RoomRow
-                key={room.id}
-                rowId={room.id}
-                rowName={room.name}
-                bookings={roomBookings}
-                visibleStartIndex={visibleRange.startIndex}
-                visibleEndIndex={visibleRange.endIndex}
-                totalDays={totalDays}
-                onBookingClick={onBookingClick}
-              />
-            )
-          })}
-        </div>
+        {/* Grid body */}
+        {roomUnits.map(room => {
+          const roomBookings = bookings.filter(
+            b => b.roomUnit.roomId === room.id
+          )
+          return (
+            <RoomRow
+              key={room.id}
+              rowId={room.id}
+              rowName={room.name}
+              bookings={roomBookings}
+              onBookingClick={onBookingClick}
+            />
+          )
+        })}
       </div>
     </div>
   )
