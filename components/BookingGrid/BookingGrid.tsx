@@ -53,7 +53,6 @@ export const BookingGrid = React.memo(function BookingGrid({ roomUnits, bookings
           return (
             <RoomRow
               key={room.id}
-              rowId={room.id}
               rowName={room.name}
               bookings={roomBookings}
               onBookingClick={onBookingClick}

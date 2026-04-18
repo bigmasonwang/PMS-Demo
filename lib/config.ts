@@ -11,6 +11,5 @@ export const APP_CONFIG: AppConfig = {
   })(),
   totalDays: TOTAL_DAYS,
   columnWidthPx: 48,
-  visibleColumns: 14,
   bookingHeaderBackground: "#e8f4fc"
 }

@@ -5,7 +5,6 @@ import { APP_CONFIG } from "@/lib/config";
 const { columnWidthPx, totalDays, dateRangeStart } = APP_CONFIG;
 
 interface RoomRowProps {
-  rowId: string;
   rowName: string;
   bookings: Booking[];
   onBookingClick: (booking: Booking) => void;
@@ -24,13 +23,10 @@ const getBookingStatus = (status: BookingStatus): string => {
 };
 
 export function RoomRow({
-  rowId,
   rowName,
   bookings,
   onBookingClick,
 }: RoomRowProps) {
-  console.log("render", rowId);
-
   const bookingBars = useMemo(() => {
     return bookings.map((b) => {
       const startDay = Math.floor(

@@ -46,6 +46,5 @@ export interface AppConfig {
   dateRangeEnd: string
   totalDays: number
   columnWidthPx: number
-  visibleColumns: number
   bookingHeaderBackground: string
 }
