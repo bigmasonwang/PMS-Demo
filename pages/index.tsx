@@ -28,7 +28,7 @@ const BookingsPage: NextPage = () => {
       </div>
 
       {/* Grid */}
-      <div style={{ flex: 1, overflow: 'hidden', padding: 16 }}>
+      <div style={{ flex: 1, overflow: 'hidden', padding: 16, display: 'flex', flexDirection: 'column' }}>
         {bookings ? (
           <BookingGrid
             roomUnits={ROOM_UNITS}
