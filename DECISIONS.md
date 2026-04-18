@@ -50,7 +50,7 @@
 
 ### 统一配置常量到 `lib/config.ts`
 
-将 `columnWidthPx`、`totalDays`、`visibleColumns` 统一在 `APP_CONFIG` 中管理，移除各组件的本地重复定义。`BookingGrid` 的 `startDate` 改为使用 `config.dateRangeStart`。将无用的 `visibleColumnsBuffer` 替换为实际使用的 `visibleColumns: 14`。
+将 `columnWidthPx`、`totalDays`、`visibleColumns` 统一在 `APP_CONFIG` 中管理，移除各组件的本地重复定义。`BookingGrid` 的 `startDate` 改为使用 `dateRangeStart`。将无用的 `visibleColumnsBuffer` 替换为实际使用的 `visibleColumns: 14`。`getDayLabels` 函数移到模块级，输入都是静态常量，只计算一次，避免每次 render 重复生成。
 
 <!-- 对于每个修复：你改变了什么，为什么，以及你选择了什么方法 -->
 
