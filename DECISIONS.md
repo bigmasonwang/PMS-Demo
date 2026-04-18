@@ -80,6 +80,10 @@
 
 Sidebar 需要在所有页面显示未读数，所以 `/api/tickets` 在 Bookings 页面也会被请求。数据量小，影响有限。
 
+### 没有关闭 SWR 的 `revalidateOnFocus`
+
+打开/关闭 booking drawer 时焦点变化会触发 SWR 重新请求所有活跃的 API。可以通过 `revalidateOnFocus: false` 关闭，但这是 SWR 的默认行为，设计目的是用户切换 tab 回来时自动刷新数据保持新鲜。对于真实的多人协作场景这个功能有价值，所以保留默认设置。
+
 <!-- 你有意识地没有做什么，为什么？ -->
 
 ## 如果有更多时间
