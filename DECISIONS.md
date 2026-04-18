@@ -112,4 +112,20 @@ Sidebar 需要在所有页面显示未读数，所以 `/api/tickets` 在 Booking
 
 ## 如果有更多时间
 
+### 模拟 API 错误场景
+
+给 mock API 加随机错误（500、超时等），验证前端在 SWR 的 error 状态下是否正确显示错误提示、重试按钮等。目前 fetcher 已加了错误处理，但前端组件还没有对 SWR 的 `error` 状态做 UI 反馈。
+
+### 统一数据来源
+
+`ROOM_UNITS` 直接从 `mockData` import，而 bookings 通过 API 获取，数据来源方式不一致。应该也通过 API 提供 room units 数据。
+
+### SWR error 状态缺少 UI 反馈
+
+所有组件只处理了 loading 状态，没有对 SWR 的 `error` 做 UI 展示（如错误提示、重试按钮）。
+
+### inline styles 迁移到 CSS Modules
+
+全部组件使用 inline styles，难以复用和维护。可以迁移到 CSS Modules，提升可维护性。
+
 <!-- 你会进一步改进或调查什么？ -->
